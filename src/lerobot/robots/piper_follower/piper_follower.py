@@ -76,14 +76,14 @@ class PIPERFollower(Robot):
 
     @property
     def _motors_ft(self) -> dict[str, type]:
-        """用于 record/replay 的电机动作描述"""
+        """Motor action spec used by record/replay."""
         arm_dict = {"follower": self.bus}
         motor_names = get_motor_names(arm_dict)
         return {f"{name}.pos": float for name in motor_names}
 
     @property
     def _cameras_ft(self) -> dict[str, tuple]:
-        """用于 record/replay 的相机图像描述"""
+        """Camera image spec used by record/replay."""
         #return {f"observation.images.{cam_key}": (cam.height, cam.width, 3) for cam_key, cam in self.cameras.items()}
         return {cam_key: (cam.height, cam.width, 3) for cam_key, cam in self.cameras.items()}
 
@@ -96,17 +96,17 @@ class PIPERFollower(Robot):
         return {**self._motors_ft, **self._cameras_ft}
 
     def configure(self, **kwargs):
-        # 不做任何事,过抽象类用
+        # No-op; exists only to satisfy the abstract base class.
         pass
 
     @property
     def is_connected(self) -> bool:
-        """机器人和所有相机是否都已连接"""
+        """Whether the robot and every camera are connected."""
         return self.bus.is_connected and all(cam.is_connected for cam in self.cameras.values())
 
     @property
     def is_calibrated(self) -> bool:
-        """机器人是否已完成标定"""
+        """Whether the robot has finished calibrating."""
         return self.bus.is_calibrated
 
     @property
@@ -158,7 +158,7 @@ class PIPERFollower(Robot):
             raise ConnectionError()
 
         self.bus.apply_calibration()
-        self._is_calibrated = True  # 标记为已标定
+        self._is_calibrated = True  # mark as calibrated
         self._ema_cmd = None
 
     def get_observation(self) -> dict:
@@ -168,7 +168,7 @@ class PIPERFollower(Robot):
 
         obs_dict = action_pos_dict_from_piper_read(self.bus.read())
 
-        # 读取图像
+        # Read the camera images
         for name, cam in self.cameras.items():
             #obs_dict[f"observation.images.{name}"] = cam.async_read()
             obs_dict[name] = cam.async_read()

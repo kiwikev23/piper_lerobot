@@ -34,7 +34,7 @@ class PIPERFollowerConfig(RobotConfig):
                 fps=30,
                 width=480,
                 height=640,
-                rotation=90,  # 无旋转（可按需调整 90/180/270）
+                rotation=90,  # rotation in degrees (adjust to 0/90/180/270 as needed)
             ),
             "wrist": OpenCVCameraConfig(
                 index_or_path="/dev/video_wrist",

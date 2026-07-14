@@ -25,18 +25,18 @@ class PiperMotorsBusConfig:
 
 class PiperMotorsBus:
     """
-        对Piper SDK的二次封装
+        A thin wrapper around the Piper SDK.
     """
     def __init__(self, 
                  config: PiperMotorsBusConfig):
         self.piper = C_PiperInterface_V2(config.can_name)
         self.piper.ConnectPort()
         self.motors = config.motors
-        # 录制数据集时改成0
+        # Set to 0 when recording datasets
         self.init_joint_position = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] # [6 joints + 1 gripper] * 0.0
         self.safe_disable_position = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-        self.pose_factor = 1000 # 单位 0.001mm
-        self.joint_factor = 57324.840764 # 1000*180/3.14， rad -> 度（单位0.001度）
+        self.pose_factor = 1000 # unit: 0.001 mm
+        self.joint_factor = 57324.840764 # 1000*180/pi, rad -> degrees (unit: 0.001 deg)
 
     @property
     def motor_names(self) -> list[str]:
@@ -53,13 +53,13 @@ class PiperMotorsBus:
 
     def connect(self, enable:bool) -> bool:
         '''
-            使能机械臂并检测使能状态,尝试5s,如果使能超时则退出程序
+            Enable the arm and poll its enable status for up to 5 s; bail out if it times out.
         '''
         enable_flag = False
         loop_flag = False
-        # 设置超时时间（秒）
+        # Timeout, in seconds
         timeout = 5
-        # 记录进入循环前的时间
+        # Timestamp taken before entering the loop
         start_time = time.time()
         while not (loop_flag):
             elapsed_time = time.time() - start_time
@@ -82,7 +82,7 @@ class PiperMotorsBus:
                 enable_flag = any(enable_list)
                 self.piper.DisableArm(7)
                 self.piper.GripperCtrl(0,1000,0x02, 0)
-            print(f"使能状态: {enable_flag}")
+            print(f"Enable status: {enable_flag}")
             print("--------------------")
             if(enable_flag == enable):
                 loop_flag = True
@@ -90,9 +90,9 @@ class PiperMotorsBus:
             else: 
                 loop_flag = False
                 enable_flag = False
-            # 检查是否超过超时时间
+            # Check whether we have exceeded the timeout
             if elapsed_time > timeout:
-                print("超时....")
+                print("Timed out....")
                 enable_flag = False
                 loop_flag = True
                 break
@@ -109,14 +109,14 @@ class PiperMotorsBus:
 
     def apply_calibration(self):
         """
-            移动到初始位置
+            Move to the initial position.
         """
         self.write(target_joint=self.init_joint_position)
 
 
     def apply_calibration_master(self):
         """
-            master移动到初始位置
+            Move the leader arm to the initial position.
         """
         self.write(target_joint=self.init_joint_position)
 
@@ -124,13 +124,13 @@ class PiperMotorsBus:
         """
             Joint control
             - target joint: in radians
-                joint_1 (float): 关节1角度 -92000 ~ 92000 / 57324.840764
-                joint_2 (float): 关节2角度 -2400 ~ 120000 / 57324.840764
-                joint_3 (float): 关节3角度 3000 ~ -110000 / 57324.840764
-                joint_4 (float): 关节4角度 -90000 ~ 90000 / 57324.840764
-                joint_5 (float): 关节5角度 80000 ~ -80000 / 57324.840764
-                joint_6 (float): 关节6角度 -90000 ~ 90000 / 57324.840764
-                gripper_range: 夹爪角度 0~0.08
+                joint_1 (float): joint 1 angle, -92000 ~ 92000 / 57324.840764
+                joint_2 (float): joint 2 angle, -2400 ~ 120000 / 57324.840764
+                joint_3 (float): joint 3 angle, 3000 ~ -110000 / 57324.840764
+                joint_4 (float): joint 4 angle, -90000 ~ 90000 / 57324.840764
+                joint_5 (float): joint 5 angle, 80000 ~ -80000 / 57324.840764
+                joint_6 (float): joint 6 angle, -90000 ~ 90000 / 57324.840764
+                gripper_range: gripper travel, 0~0.08
         """
         joint_0 = round(target_joint[0]*self.joint_factor)
         joint_1 = round(target_joint[1]*self.joint_factor)
@@ -142,12 +142,12 @@ class PiperMotorsBus:
         
         self.piper.MotionCtrl_2(0x01, 0x01, 50, 0x00)
         self.piper.JointCtrl(joint_0, joint_1, joint_2, joint_3, joint_4, joint_5)
-        self.piper.GripperCtrl(abs(gripper_range), 1000, 0x01, 0) # 单位 0.001°
+        self.piper.GripperCtrl(abs(gripper_range), 1000, 0x01, 0) # unit: 0.001 deg (sic - see README notes)
 
     def read(self) -> dict[str, Any]:
         """
-            - 机械臂关节消息,单位0.001度
-            - 机械臂夹爪消息
+            - Arm joint message, unit 0.001 deg
+            - Arm gripper message
         """
         joint_msg = self.piper.GetArmJointMsgs()
         joint_state = joint_msg.joint_state

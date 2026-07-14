@@ -1,6 +1,6 @@
 ### pi
 
-多卡训练
+Multi-GPU training
 ````
 CUDA_VISIBLE_DEVICES=3,4,5,6,7 nohup accelerate launch --num_processes=5 \
   src/lerobot/scripts/lerobot_train.py \

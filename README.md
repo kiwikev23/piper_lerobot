@@ -1,10 +1,10 @@
-# piper_lerobot数据集v3格式
+# piper_lerobot — dataset v3 format
 
-[huggingface文档](http://huggingface.co/docs/lerobot)
+[Hugging Face documentation](http://huggingface.co/docs/lerobot)
 
-## 1.环境创建
+## 1. Environment setup
 
-### 安装plerobot依赖
+### Install the LeRobot dependencies
 ````
 conda create -y -n lerobot python=3.10
 conda activate lerobot
@@ -14,27 +14,27 @@ git clone https://github.com/jokeru8/piper_lerobot.git
 cd piper_lerobot
 pip install -e .
 ````
-### 安装piper依赖
+### Install the Piper dependencies
 ````
 pip install python-can
 pip install piper_sdk
 ````
 
 
-## 2.测试相机
+## 2. Test the cameras
 
-注意三个相机不要都从同一个扩展坞连接电脑,否则可能读取会出问题。设备名对应 udev 别名：`/dev/video_top`、`/dev/video_wrist`、`/dev/video_down`。
+Do not connect all three cameras to the computer through the same USB hub, or the reads may break. The device names map to these udev aliases: `/dev/video_top`, `/dev/video_wrist`, `/dev/video_down`.
 
 ````
-sudo apt install guvcview    #安装Guvcview
-guvcview --device=/dev/video_top    # 测试 top 相机
-guvcview --device=/dev/video_wrist  # 测试 wrist 相机
-guvcview --device=/dev/video_down   # 测试 down 相机
+sudo apt install guvcview    # install Guvcview
+guvcview --device=/dev/video_top    # test the top camera
+guvcview --device=/dev/video_wrist  # test the wrist camera
+guvcview --device=/dev/video_down   # test the down camera
 ````
 
-## 3.连接机械臂
+## 3. Connect the arms
 
-"3-7.1:1.0"根据输出的can端口号改为自己的
+Replace "3-7.1:1.0" with the CAN port ID that the command above prints for your own machine.
 
 ````
 conda activate lerobot
@@ -45,7 +45,7 @@ bash can_activate.sh can_follower 1000000 "1-8.4.2:1.0"
 
 
 
-## 4.遥操作
+## 4. Teleoperation
 
 ````
 lerobot-teleoperate \
@@ -55,26 +55,26 @@ lerobot-teleoperate \
     --teleop.id=my_leader_arm \
     --display_data=true
 ````
-## 5.登陆huggingface
+## 5. Log in to Hugging Face
 
-设置国内镜像加速
+Set a mirror to speed up downloads (useful inside China)
 ````
 export HF_ENDPOINT=https://hf-mirror.com
 ````
 
-通过运行此命令将您的令牌添加到CLI:
+Add your token to the CLI by running:
 
 ````
 hf auth login --token ${HUGGINGFACE_TOKEN} --add-to-git-credential
 ````
 
-验证登录
+Verify the login
 ````
 HF_USER=$(hf auth whoami | head -n 1)
 echo $HF_USER
 ````
 
-上传数据集到huggingface
+Upload a dataset to Hugging Face
 ````
 hf upload jokeru/pick_and_place ~/.cache/huggingface/lerobot/jokeru/pick_and_place \
   --repo-type dataset \
@@ -83,9 +83,9 @@ hf upload jokeru/pick_and_place ~/.cache/huggingface/lerobot/jokeru/pick_and_pla
 
 
 
-## 6.采集数据集
+## 6. Record a dataset
 
-相机设备使用 udev 稳定别名：`/dev/video_top`、`/dev/video_wrist`、`/dev/video_down`。示例分辨率与旋转：**top** 480×640、`rotation` 90；**wrist** / **down** 640×480、`rotation` 0（可按实际画面修改）。
+The cameras use stable udev aliases: `/dev/video_top`, `/dev/video_wrist`, `/dev/video_down`. Example resolutions and rotations: **top** 480×640, `rotation` 90; **wrist** / **down** 640×480, `rotation` 0 (adjust to match your actual image).
 
 ````
 lerobot-record \
@@ -125,28 +125,28 @@ lerobot-record \
   --dataset.single_task="Pick up the apple and put it into the basket."
 ````
 
-  ### 其他可选参数:
+  ### Other optional parameters:
   ````
-    --dataset.episode_time_s=60 每个数据记录episode的持续时间(默认60秒)，可提前结束。
-    --dataset.reset_time_s=60 每episode之后重置环境的时长(默认60秒)。
-    --dataset.num_episodes=50 记录的总episode数(默认50)。
+    --dataset.episode_time_s=60  Duration of each recorded episode (default 60 s). Can be ended early.
+    --dataset.reset_time_s=60    Time given to reset the environment after each episode (default 60 s).
+    --dataset.num_episodes=50    Total number of episodes to record (default 50).
   ````
 
-  数据会保存到~/.cache/huggingface/lerobot/jokeru
+  Data is saved to ~/.cache/huggingface/lerobot/jokeru
 
-  录制过程中使用键盘控制
+  Recording is driven from the keyboard.
 
-  ### 使用键盘快捷键控制数据采集
+  ### Keyboard shortcuts for controlling data collection
 
-  按右箭头(→):提前停止当前事件,或重置时间,然后切换到下一个
+  Right arrow (→): end the current episode early — or end the reset period — and move on to the next one
 
-  按左箭头(→):取消当前事件并重新录制
+  Left arrow (←): discard the current episode and re-record it
 
-  按ESC:立即停止会话,编码视频并上传数据集
+  Esc: stop the session immediately, encode the videos and upload the dataset
 
-  ### 合并数据集
+  ### Merge datasets
   ````
-  # 合并多个数据集（要求所有数据集特征完全一致）
+  # Merge several datasets (they must all have exactly the same features)
   lerobot-edit-dataset \
     --repo_id jokeru/pick_and_place \
     --operation.type merge \
@@ -154,31 +154,31 @@ lerobot-record \
     --push_to_hub true
   ````
 
-## 7.可视化数据集
+## 7. Visualise the dataset
 
 ````
 python src/lerobot/scripts/lerobot_dataset_viz.py \
     --repo-id jokeru/record1 \
     --episode-index 0
 ```` 
-这种方法只能看一条episode
+This only lets you view one episode at a time.
 
-也可以用vlc直接看mp4文件
+You can also just open the mp4 files directly in VLC.
 ````
 vlc *.mp4
 ````
 
 
-## 8.全部失能
+## 8. Disable everything
 
 ````
 python utils/teleop_disable.py
 ````
 
 ## 9.ACT
-### 训练ACT
+### Train ACT
 
-num_workers、batch_size、steps 等训练参数参照自己的设备
+Set num_workers, batch_size, steps and the other training parameters to suit your own hardware.
 ````
 lerobot-train \
   --dataset.repo_id=jokeru/record2 \
@@ -193,18 +193,18 @@ lerobot-train \
   --num_workers=128
 ````
 
-### 上传 model或checkpoints 到huggingface
+### Upload the model or checkpoints to Hugging Face
 
-上传model
+Upload the model
 ````
 hf upload jokeru/pick_and_place ~/.cache/huggingface/lerobot/jokeru/pick_and_place \
   --repo-type model \
   --revision "main" 
 ````
 
-### 测试ACT
+### Test ACT
 
-#### 仿真环境中测试
+#### Test in simulation
 
 ````
 lerobot-eval \
@@ -216,8 +216,8 @@ lerobot-eval \
     --policy.device=cuda
 ````
 
-#### 真机测试
-[lerobot huggingface真机文档](https://huggingface.co/docs/lerobot/il_robots)
+#### Test on the real robot
+[LeRobot Hugging Face real-robot documentation](https://huggingface.co/docs/lerobot/il_robots)
 
 ````
 lerobot-record \
@@ -258,14 +258,14 @@ lerobot-record \
 ````
 
 ## 10.openpi
-### 环境安装
+### Install
 
-安装lerobot的pi相关依赖
+Install LeRobot's pi-related dependencies
 ````
 pip install -e ".[pi]"
 ````
 
-### 训练
+### Train
 
 ````
 python src/lerobot/scripts/lerobot_train.py\
@@ -284,12 +284,12 @@ python src/lerobot/scripts/lerobot_train.py\
     --batch_size=32
 ````
 
-pi05_base或pi05_libero 会下载在如 ~/.cache/huggingface/hub/models--lerobot--pi05_base
+pi05_base / pi05_libero are downloaded to e.g. ~/.cache/huggingface/hub/models--lerobot--pi05_base
 
-### 多卡训练
-可用 tests/training/test_multi_gpu.py 测试
+### Multi-GPU training
+You can test this with tests/training/test_multi_gpu.py
 
-需要先安装依赖 pytest
+Install the pytest dependency first
 ````
 pip install pytest
 ````
@@ -312,10 +312,10 @@ nohup accelerate launch --num_processes=8 \
     --batch_size=32 > outputs/pi05_training.log 2>&1 &
 ````
 
-### 本地推理
+### Local inference
 
 #### RTC
-预训练
+Pretrained
 
 ````
 python examples/rtc/eval_with_real_robot.py \
@@ -398,13 +398,13 @@ python examples/rtc/eval_with_real_robot.py \
 ````
 
 
-## 11.异步推理（本地推理显存不够）
-### 安装
+## 11. Async inference (for when local inference runs out of VRAM)
+### Install
 ````
 pip install -e ".[async]"
 ````
-### 启用远程推理服务器
-用 CUDA_VISIBLE_DEVICES 设置用空闲的 GPU 推理，否则会默认用 GPU0
+### Start the remote policy server
+Use CUDA_VISIBLE_DEVICES to run inference on an idle GPU; otherwise it defaults to GPU 0.
 ````
 CUDA_VISIBLE_DEVICES=1 python -m src.lerobot.async_inference.policy_server \
     --host=127.0.0.1 \
@@ -414,19 +414,19 @@ CUDA_VISIBLE_DEVICES=1 python -m src.lerobot.async_inference.policy_server \
     --obs_queue_timeout=1
 ````
 
-### 若端口未开放需建立转发端口
-在客户端建立端口转发，通过SSH把本地电脑的 8080 端口转发到远程服务器的 8080 端口,从而访问服务器上运行的服务
+### If the port is closed, set up port forwarding
+Set up port forwarding on the client: forward local port 8080 to port 8080 on the remote server over SSH, so you can reach the service running on the server.
 ````
-ssh -L 8080:127.0.0.1:8080 服务器用户名@服务器地址 -N
+ssh -L 8080:127.0.0.1:8080 <server-username>@<server-address> -N
 ````
 
-验证端口转发建立成功
+Verify that the port forward came up
 ````
 nc -zv 127.0.0.1 8080
 ````
 
 
-### 客户端接入
+### Connect the client
 ````
 python -m src.lerobot.async_inference.robot_client \
     --server_address=127.0.0.1:8080 \

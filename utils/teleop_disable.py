@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*-coding:utf8-*-
-# 注意demo无法直接运行，需要pip安装sdk后才能运行
-# 设置机械臂重置，需要在mit或者示教模式切换为位置速度控制模式时执行
+# Note: this demo cannot be run as-is; you must pip-install the SDK first
+# Reset the arms. Run this when switching out of MIT or teaching mode back into
+# position-velocity control mode.
 import time
 from piper_sdk import *
 
-# 测试代码
+# Test code
 if __name__ == "__main__":
     piper_1 = C_PiperInterface_V2("can_master",judge_flag=True) 
     piper_2 = C_PiperInterface_V2("can_follower",judge_flag=True) 
@@ -15,12 +16,12 @@ if __name__ == "__main__":
 
     while(piper_1.DisablePiper()):
         time.sleep(0.01)
-    print("piper_1 失能成功!!!!")
+    print("piper_1 disabled successfully!!!!")
 
     while(piper_2.DisablePiper()):
         time.sleep(0.01)
-    print("piper_2 失能成功!!!!")
-    piper_1.MotionCtrl_1(0x02,0,0)#恢复
-    piper_2.MotionCtrl_1(0x02,0,0)#恢复
+    print("piper_2 disabled successfully!!!!")
+    piper_1.MotionCtrl_1(0x02,0,0)  # restore
+    piper_2.MotionCtrl_1(0x02,0,0)  # restore
     time.sleep(0.5)
     

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 激活两个已经通过 udev 命名好的 CAN 接口
+# Bring up the two CAN interfaces that udev has already given stable names
 BITRATE=1000000
 
 for iface in can_master can_follower; do

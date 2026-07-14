@@ -39,21 +39,21 @@ class PIPERLeader(Teleoperator):
 
     @property
     def action_features(self) -> dict[str, type]:
-        """用于 record/replay 的动作描述"""
+        """Action spec used by record/replay."""
         motor_order = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6", "gripper"]
         return {f"{motor}.pos": float for motor in motor_order}
 
     @property
     def feedback_features(self) -> dict[str, type]:
-        """当前主臂没有反馈功能"""
+        """The leader arm currently has no force/haptic feedback capability."""
         return {}
 
     def configure(self, **kwargs):
-        # 暂不需要配置逻辑
+        # No configuration logic needed for now.
         pass
 
     def send_feedback(self, *args, **kwargs):
-        # 暂无反馈功能
+        # No feedback capability for now.
         pass
 
     @property
@@ -65,7 +65,7 @@ class PIPERLeader(Teleoperator):
         return self._is_calibrated
 
     def connect(self, _is_calibrate: bool = True) -> None:
-        """连接主臂"""
+        """Connect the leader arm."""
         if self._is_connected:
             raise DeviceAlreadyConnectedError(f"{self} already connected")
 
@@ -78,7 +78,7 @@ class PIPERLeader(Teleoperator):
         logger.info(f"{self} connected.")
 
     def calibrate(self):
-        """应用主臂标定（回零）"""
+        """Apply leader-arm calibration (move to zero)."""
         if not self._is_connected:
             raise DeviceNotConnectedError(f"{self} is not connected.")
 
@@ -86,7 +86,7 @@ class PIPERLeader(Teleoperator):
         self._is_calibrated = True
 
     def get_action(self) -> dict[str, float]:
-        """获取主臂当前动作（单位转为 rad）"""
+        """Read the leader arm's current action (converted to rad)."""
         start = time.perf_counter()
         action = action_pos_dict_from_piper_read(self.bus.read())
         dt_ms = (time.perf_counter() - start) * 1e3
@@ -94,7 +94,7 @@ class PIPERLeader(Teleoperator):
         return action
 
     def disconnect(self) -> None:
-        """断开主臂连接"""
+        """Disconnect the leader arm."""
         if not self._is_connected:
             raise DeviceNotConnectedError(f"{self} is not connected.")
 
